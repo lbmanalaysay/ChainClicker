@@ -9,4 +9,4 @@ jobs:
       - name: Engine tests
         run: gcc -O1 -fsanitize=address,undefined -fno-sanitize-recover=undefined -o te tests/test_engine.c src/engine.c && ./te
       - name: Build
-        run: ./build.sh dev
+        run: sh build.sh dev
