@@ -1,0 +1,27 @@
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y gcc-mingw-w64-x86-64 g++-mingw-w64-x86-64
+      - name: Engine tests
+        run: gcc -O1 -fsanitize=address,undefined -fno-sanitize-recover=undefined -o te tests/test_engine.c src/engine.c && ./te
+      - name: Build
+        run: ./build.sh "${GITHUB_REF_NAME}"
+      - name: Package
+        run: |
+          mkdir pkg && cp "ChainClicker-${GITHUB_REF_NAME}.exe" README.md LICENSE THIRD_PARTY_LICENSES.md pkg/
+          (cd pkg && zip -r "../ChainClicker-${GITHUB_REF_NAME}.zip" .)
+          sha256sum ChainClicker-*.exe ChainClicker-*.zip > SHA256SUMS.txt
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" "ChainClicker-${GITHUB_REF_NAME}.exe" "ChainClicker-${GITHUB_REF_NAME}.zip" SHA256SUMS.txt \
+            --title "ChainClicker ${GITHUB_REF_NAME}" --generate-notes

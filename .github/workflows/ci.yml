@@ -1,0 +1,12 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y gcc-mingw-w64-x86-64 g++-mingw-w64-x86-64
+      - name: Engine tests
+        run: gcc -O1 -fsanitize=address,undefined -fno-sanitize-recover=undefined -o te tests/test_engine.c src/engine.c && ./te
+      - name: Build
+        run: ./build.sh dev
